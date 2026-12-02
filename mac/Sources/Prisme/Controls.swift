@@ -84,9 +84,7 @@ struct ControlsView: View {
                     .foregroundColor(Palette.bone(0.95))
             }
 
-            Rectangle().fill(Palette.bone(0.14)).frame(width: 1, height: 24)
-
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text("\(app.counters.frames) images")
                     .font(.system(size: 10))
                     .foregroundColor(Palette.bone(0.55))
@@ -96,11 +94,21 @@ struct ControlsView: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 150, alignment: .leading)
+                Capsule().fill(Palette.bone(0.10)).frame(width: 84, height: 3)
+                    .overlay(alignment: .leading) {
+                        GeometryReader { g in
+                            Capsule().fill(Palette.sigC)
+                                .frame(width: max(2, g.size.width * CGFloat(min(1, app.counters.peak))))
+                        }
+                    }
             }
+            .padding(.leading, 4)
 
             Button(action: { app.toggleRecord() }) {
-                Text("Arrêter")
-                    .font(.system(size: 12, weight: .semibold))
+                HStack(spacing: 7) {
+                    RoundedRectangle(cornerRadius: 1.5).fill(Palette.ink).frame(width: 9, height: 9)
+                    Text("Arrêter").font(.system(size: 12, weight: .semibold))
+                }
                     .foregroundColor(Palette.ink)
                     .padding(.horizontal, 14).padding(.vertical, 7)
                     .background(RoundedRectangle(cornerRadius: 99).fill(Palette.sigC))

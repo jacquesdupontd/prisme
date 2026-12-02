@@ -246,27 +246,18 @@ struct ContentView: View {
 struct CaptureView: View {
     @EnvironmentObject var app: AppState
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
-                SourcesPanel().frame(maxWidth: .infinity, maxHeight: .infinity)
-                SettingsPanel().frame(width: 320).frame(maxHeight: .infinity)
-            }
-            .padding([.horizontal, .top], 16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)   // occupe le reste : ne pousse jamais le dock
-
-            // Le dock n'est jamais tronque : un VStack ne reduit pas ses enfants, il tronque
-            // ce qui depasse. fixedSize lui impose sa hauteur naturelle (82 : padding 16x2
-            // + bouton 50) quelle que soit la taille de la fenetre.
-            // ANCHOR : la barre du bas ne peut pas etre cachee.
-            //   en-tete        51  = padding .top 16 + contenu 23 (Wordmark 19 pt) + padding .bottom 12
-            //   marge haute    16  = padding([.horizontal, .top], 16)
-            //   dock           70  = padding .vertical 12 x 2 + bouton .frame(height: 46)
-            //   ---------------------------------------------------------------
-            //   hors panneaux 137 ; zone panneaux = minHeight 560 - 137 = 423 px qui defilent.
-            // .windowResizability(.contentSize) interdit a la fenetre de descendre sous le
-            // .frame(minHeight: 560) du contenu ; fixedSize empeche toute troncature du dock.
-            Dock().fixedSize(horizontal: false, vertical: true)
+        // ANCHOR : la barre du bas ne peut pas être cachée.
+        // Le dock est posé en safeAreaInset : SwiftUI lui donne sa hauteur AVANT les panneaux, qui reçoivent
+        // le reste (minHeight 0, rognés) et défilent à l'intérieur. Quelle que soit la taille de la fenêtre,
+        // la barre reste entière en bas ; en largeur, elle range ses cases (ViewThatFits) au lieu de les couper.
+        HStack(alignment: .top, spacing: 12) {
+            SourcesPanel().frame(maxWidth: .infinity, maxHeight: .infinity)
+            SettingsPanel().frame(width: 320).frame(maxHeight: .infinity)
         }
+        .padding([.horizontal, .top], 16)
+        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
+        .clipped()
+        .safeAreaInset(edge: .bottom, spacing: 0) { Dock() }
     }
 }
 
@@ -280,6 +271,8 @@ struct SourcesPanel: View {
                     if app.granted { Task { await app.refresh() } } else { app.ask() }
                 }
             }
+            ScrollView(showsIndicators: false) {
+              VStack(alignment: .leading, spacing: 10) {
             if !app.granted {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle").foregroundColor(Palette.sigC)
@@ -300,7 +293,6 @@ struct SourcesPanel: View {
 
             Text("FENÊTRES").font(.system(size: 9, weight: .semibold)).tracking(2)
                 .foregroundColor(Palette.bone(0.35)).padding(.top, 8)
-            ScrollView(showsIndicators: false) {
                 VStack(spacing: 4) {
                     ForEach(Array(app.share.windows.prefix(60)), id: \.self) { w in
                         pick(.window(w), app.share.title(w),
@@ -308,9 +300,11 @@ struct SourcesPanel: View {
                     }
                     if app.share.windows.isEmpty { Empty("Aucune fenêtre. Choisis un bureau.") }
                 }
+              }
             }
         }
         .padding(14)
+        .frame(minHeight: 0, alignment: .top)
         .background(RoundedRectangle(cornerRadius: 4).fill(Palette.bone(0.058)))
     }
 
@@ -395,57 +389,115 @@ struct SettingsPanel: View {
     }
 }
 
+/// La barre d'enregistrement. Une grille à deux rangées : les libellés sur une ligne, les valeurs sur une
+/// autre, alignées sur leur ligne de base, quelle que soit la taille du chiffre. Quand la fenêtre se resserre,
+/// ViewThatFits retire d'abord l'état, puis l'audio, puis les images : le bouton et la durée restent toujours.
 struct Dock: View {
+    @EnvironmentObject var app: AppState
+    var body: some View {
+        HStack(alignment: .center, spacing: 24) {
+            RecordButton()
+            ViewThatFits(in: .horizontal) {
+                stats(images: true, audio: true, etat: true)
+                stats(images: true, audio: true, etat: false)
+                stats(images: true, audio: false, etat: false)
+                stats(images: false, audio: false, etat: false)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.leading, 13).padding(.trailing, 20).padding(.vertical, 12)
+        .background(RoundedRectangle(cornerRadius: 5).fill(Palette.ink2))
+        .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 14)
+    }
+
+    private func lab(_ t: String) -> some View {
+        Text(t.uppercased()).font(.system(size: 8.5, weight: .semibold)).tracking(1.9)
+            .foregroundColor(Palette.bone(0.36)).lineLimit(1).fixedSize()
+    }
+    private func val(_ t: String) -> some View {
+        Text(t).font(.system(size: 15, design: .monospaced)).monospacedDigit()
+            .foregroundColor(Palette.bone(0.82)).lineLimit(1).fixedSize()
+    }
+    private var etat: String {
+        if !app.status.isEmpty { return app.status }
+        return app.recording ? "en cours" : "prêt · aucune limite de durée"
+    }
+
+    /// Le ressort qui pousse l'état à droite. PAS un Spacer : dans une Grid, un Spacer n'a pas d'axe et s'étire aussi
+    /// en HAUTEUR ; le dock prenait alors toute la fenêtre et écrasait les panneaux en un bandeau (rendu du 02/12).
+    private var ressort: some View {
+        Color.clear.frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity).frame(height: 0)
+    }
+
+    private func stats(images: Bool, audio: Bool, etat avecEtat: Bool) -> some View {
+            // l'état est une colonne de la MÊME grille (après un ressort) : son libellé tombe sur la ligne des autres
+            Grid(alignment: .leading, horizontalSpacing: 30, verticalSpacing: 6) {
+                GridRow {
+                    lab("durée")
+                    if images { lab("images") }
+                    if audio { lab("audio") }
+                    lab("niveau")
+                    if avecEtat { ressort; lab("état").gridColumnAlignment(.trailing) }
+                }
+                GridRow(alignment: .lastTextBaseline) {
+                    Text(app.elapsedText).font(.system(size: 26, weight: .regular, design: .monospaced))
+                        .monospacedDigit().lineLimit(1).fixedSize()
+                        .foregroundColor(app.recording ? Palette.sigC : Palette.bone(0.95))
+                    if images { val("\(app.counters.frames)") }
+                    if audio { val("\(app.counters.audio)") }
+                    Capsule().fill(Palette.bone(0.10)).frame(width: 96, height: 5)
+                        .overlay(alignment: .leading) {
+                            GeometryReader { g in
+                                Capsule().fill(Palette.sigC)
+                                    .frame(width: max(3, g.size.width * CGFloat(min(1, app.counters.peak))))
+                            }
+                        }
+                        // pas de texte : sa « ligne de base » est posée 4 pt sous la capsule,
+                        // ce qui la centre sur la hauteur des chiffres voisins
+                        .alignmentGuide(.lastTextBaseline) { d in d[.bottom] + 4 }
+                    if avecEtat {
+                        ressort
+                        Text(etat).font(.system(size: 11.5)).foregroundColor(Palette.bone(0.5))
+                            // entier ou absent : s'il ne tient pas, ViewThatFits passe à la variante sans état
+                            // (un « prêt · auc…e de durée » coupé au milieu, à 900 pt, au rendu du 02/12)
+                            .lineLimit(1).fixedSize()
+                    }
+                }
+            }
+    }
+}
+
+/// Le bouton : os et point vermillon au repos, vermillon et carré d'arrêt pendant l'enregistrement.
+/// Largeur fixe (les deux libellés tiennent), jamais tronqué ; un halo, pas un trait, bat pendant la prise.
+struct RecordButton: View {
     @EnvironmentObject var app: AppState
     @State private var beat = false
     var body: some View {
-        HStack(spacing: 26) {
-            Button { app.toggleRecord() } label: {
-                HStack(spacing: 11) {
-                    ZStack {
-                        Circle().fill(app.recording ? Palette.sigC : Palette.sigC)
-                            .frame(width: 15, height: 15)
-                            .scaleEffect(app.recording ? (beat ? 1.18 : 0.86) : 1)
+        Button { app.toggleRecord() } label: {
+            HStack(spacing: 10) {
+                ZStack {
+                    if app.recording {
+                        RoundedRectangle(cornerRadius: 2.5).fill(Color.white).frame(width: 12, height: 12)
+                    } else {
+                        Circle().fill(Palette.sigC).frame(width: 14, height: 14)
                     }
-                    Text(app.recording ? "Arrêter" : "Enregistrer")
-                        .font(.system(size: 14, weight: .semibold)).foregroundColor(Palette.ink)
-                }
-                .padding(.horizontal, 22).frame(height: 46)
-                .background(Capsule().fill(Palette.bone(app.recording ? 0.96 : 1)))
-            }.buttonStyle(.plain)
-            .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { beat = true } }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(app.elapsedText).font(.system(size: 26, weight: .regular, design: .monospaced))
-                    .foregroundColor(app.recording ? Palette.sigC : Palette.bone(0.95))
-                    .monospacedDigit()
-                Text("durée").font(.system(size: 8.5)).tracking(2).foregroundColor(Palette.bone(0.32))
+                }.frame(width: 15, height: 15)
+                Text(app.recording ? "Arrêter" : "Enregistrer")
+                    .font(.system(size: 14, weight: .semibold)).lineLimit(1).fixedSize()
+                Spacer(minLength: 6)
+                Text("⇧⌘R").font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .opacity(0.5).fixedSize()
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(app.counters.frames)").font(.system(size: 15, design: .monospaced)).foregroundColor(Palette.bone(0.85)).monospacedDigit()
-                Text("images").font(.system(size: 8.5)).tracking(2).foregroundColor(Palette.bone(0.32))
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(app.counters.audio)").font(.system(size: 15, design: .monospaced)).foregroundColor(Palette.bone(0.85)).monospacedDigit()
-                Text("buffers audio").font(.system(size: 8.5)).tracking(2).foregroundColor(Palette.bone(0.32))
-            }
-            Capsule().fill(Palette.bone(0.10)).frame(width: 120, height: 5)
-                .overlay(GeometryReader { g in
-                    Capsule().fill(Palette.sigC)
-                        .frame(width: max(2, g.size.width * CGFloat(min(1, app.counters.peak))), height: 5)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                })
-                .overlay(alignment: .bottom) {
-                    Text("niveau").font(.system(size: 8.5)).tracking(2).foregroundColor(Palette.bone(0.32)).offset(y: 12)
-                }
-            Spacer()
-            Text(app.status).font(.system(size: 10)).foregroundColor(Palette.bone(0.4)).lineLimit(1)
-            Text("aucune limite de durée").font(.system(size: 9)).tracking(2)
-                .foregroundColor(Palette.bone(0.3)).multilineTextAlignment(.trailing)
+            .foregroundColor(app.recording ? Color.white : Palette.ink)
+            .padding(.leading, 17).padding(.trailing, 18)
+            .frame(width: 196, height: 46)
+            .background(Capsule().fill(app.recording ? Palette.sigC : Palette.bone(1)))
+            .shadow(color: Palette.sig(app.recording ? (beat ? 0.55 : 0.12) : 0), radius: beat ? 16 : 5)
+            .contentShape(Capsule())
         }
-        .padding(.horizontal, 20).padding(.vertical, 12)
-        .background(Rectangle().fill(Palette.ink2.opacity(0.92)))
-        // plus de filet en haut : le fond (ink2 0.92) distingue deja la barre
+        .buttonStyle(.plain).fixedSize()
+        .help(app.recording ? "Arrêter l’enregistrement (⇧⌘R)" : "Démarrer l’enregistrement (⇧⌘R)")
+        .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { beat = true } }
     }
 }
 

@@ -3,6 +3,30 @@
 Tout changement notable. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 le projet suit [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.3]
+
+### Changé
+* **La barre du bas, refaite** (page web et app macOS) : tous les libellés sur une même ligne,
+  toutes les valeurs sur une même ligne de base, la durée en grand. Dans l'app, la jauge de
+  niveau est centrée sur les chiffres et l'état passe à droite, dans la même grille.
+  Le bouton a une largeur fixe et ne se tronque jamais : couleur os avec un point vermillon au repos,
+  vermillon avec un carré d'arrêt blanc et un halo qui bat pendant l'enregistrement. Il
+  rappelle son raccourci, ⇧⌘R.
+* **Le panneau flottant pendant l'enregistrement** (app macOS) : le trait de séparation est retiré,
+  une jauge de niveau est ajoutée sous le compteur d'images, et le bouton Arrêter porte son
+  carré.
+
+### Corrigé
+* **La barre du bas se cachait encore en réduisant la fenêtre** (app macOS) : le dock est
+  désormais posé en `safeAreaInset` sous les panneaux. Les panneaux rétrécissent et défilent,
+  la barre reste entière à toutes les tailles, première ouverture comprise.
+  La liste des sources défile d'un bloc avec son avertissement de permission.
+* **Le choix de la source passait sous la barre** (page web, fenêtre basse) : la scène est
+  bornée à la hauteur disponible au-dessus du dock, et un fondu sépare le contenu du dock.
+* Barre web : plus de séparateurs ni de pastille « aucune limite de durée ». Sous 980 px,
+  la mention disparaît. Au téléphone, le bouton prend toute la largeur au-dessus des quatre
+  valeurs.
+
 ## [1.0.2]
 
 ### Changé

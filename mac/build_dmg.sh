@@ -6,7 +6,7 @@
 set -euo pipefail
 
 APP="Prisme"; PRODUCT="Prisme"; BUNDLE="com.prisme.recorder"
-VERSION="${VERSION:-1.0.2}"; BUILD="${BUILD:-1}"; MIN_OS="13.0"
+VERSION="${VERSION:-1.0.3}"; BUILD="${BUILD:-1}"; MIN_OS="13.0"
 ARCH="${ARCH:-arm64}"; SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
