@@ -1,0 +1,50 @@
+# --- Swift / SwiftPM ---------------------------------------------------------
+.build/
+*.xcodeproj
+*.xcworkspace
+.swiftpm/
+DerivedData/
+
+# --- Produits de build (recréés par mac/build_dmg.sh) -----------------------
+dist/
+Prisme-*.dmg
+Prisme-*.dmg.sha256
+
+# --- Web ---------------------------------------------------------------------
+node_modules/
+*.log
+
+# --- macOS -------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+*.swp
+
+# --- Signature / secrets (ne jamais pousser) ---------------------------------
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+.env
+signing.sh
+
+# --- Dossiers & fichiers de l'atelier de développement (hors projet) ---------
+.avalon*
+.avalon_swarm_conv/
+.avalon_swarm_expert/
+.avalon_swarm_vues/
+.avalon_testeur/
+.avalon_swarm_inbox.json
+.avalon_swarm_state.json
+*.bak
+
+# note : mac/dist/ est régénéré par mac/build_dmg.sh
+.avalon_*
+
+# Python (outils du dépôt)
+__pycache__/
+*.pyc

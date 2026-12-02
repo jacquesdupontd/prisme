@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="color-scheme" content="dark">
+<title>PRISME — capture</title>
+<meta name="description" content="Enregistreur d'écran Apple Silicon : audio système natif, 4K, débit réglable, formats multiples, lecteur et coupe intégrés.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,4 28,25 4,25' fill='%23E0512F'/%3E%3Cpolygon points='16,13 22,25 10,25' fill='%23EDE6D9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header id="top">
+  <div class="brand" id="brand">
+    <svg class="mark" viewBox="0 0 44 44" aria-hidden="true">
+      <polygon points="22,3 41,38 3,38" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <polygon points="22,3 41,38 22,38" fill="currentColor" opacity=".16"/>
+      <polygon points="22,15 31,31 13,31" fill="currentColor" opacity=".28"/>
+      <polygon points="22,15 31,31 22,31" fill="currentColor"/>
+    </svg>
+    <span class="wm">Prisme</span>
+    <span class="tag">capture&nbsp;·&nbsp;mac</span>
+  </div>
+
+  <nav id="tabs" role="tablist" aria-label="Navigation">
+    <button class="tab is-on" data-view="capture" role="tab"><span class="tnum">01</span>Enregistrer</button>
+    <button class="tab" data-view="library" role="tab"><span class="tnum">02</span>Bibliothèque<i id="libCount">0</i></button>
+    <button class="tab" data-view="install" role="tab"><span class="tnum">03</span>macOS</button>
+  </nav>
+
+  <div id="sys">
+    <span id="sysChip" class="chip-live"><i></i>prêt</span>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ══════════ 01 · ENREGISTRER ══════════ -->
+  <section class="view is-on" id="view-capture">
+    <div class="grid">
+
+      <section class="panel stage">
+        <div class="ph"><span class="ph-t">Source</span><span class="ph-src" id="srcName">aucune source</span></div>
+
+        <div class="stage-body" id="stageBody">
+          <video id="preview" playsinline muted></video>
+          <div class="void" id="void">
+            <svg viewBox="0 0 120 84" aria-hidden="true">
+              <polygon points="60,6 114,78 6,78" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/>
+              <polygon points="60,6 114,78 60,78" fill="currentColor" opacity=".08"/>
+              <polygon points="60,30 88,66 32,66" fill="none" stroke="currentColor" stroke-width="1" opacity=".7"/>
+              <polygon points="60,30 88,66 60,66" fill="currentColor" opacity=".18"/>
+              <circle cx="60" cy="52" r="3" fill="currentColor"/>
+            </svg>
+            <p>Choisis une fenêtre, un bureau ou tout l'écran</p>
+          </div>
+          <div class="ov" id="ov">
+            <div class="ov-l">
+              <span id="ovRes">—</span><span class="dot">·</span><span id="ovFps">—</span><span class="dot">·</span><span id="ovSurface">—</span>
+            </div>
+            <canvas id="meter" width="220" height="18"></canvas>
+          </div>
+        </div>
+
+        <div class="srcbar">
+          <div class="seg" id="segSrc" role="group" aria-label="Type de source">
+            <button class="sg is-on" data-src="window">Fenêtre</button>
+            <button class="sg" data-src="screen">Bureau</button>
+            <button class="sg" data-src="all">Tout l'écran</button>
+          </div>
+          <button class="btn major" id="btnPick">Choisir la source</button>
+        </div>
+      </section>
+
+      <aside class="panel cfg">
+        <div class="ph"><span class="ph-t">Réglages</span><span class="ph-src" id="estSize">≈ — Mo/min</span></div>
+
+        <div class="cfg-body">
+
+          <div class="grp">
+            <div class="lb">Définition</div>
+            <div class="chips" id="chipsRes">
+              <button class="chip" data-w="1920" data-h="1080" data-br="14">Full&nbsp;HD<b>1080p</b></button>
+              <button class="chip is-on" data-w="2560" data-h="1440" data-br="26">QHD<b>1440p</b></button>
+              <button class="chip" data-w="3840" data-h="2160" data-br="60">4K<b>2160p</b></button>
+              <button class="chip" data-w="0" data-h="0" data-br="26">Natif<b>natif</b></button>
+            </div>
+          </div>
+
+          <div class="grp">
+            <div class="lb">Débit<span class="lb-rt" id="brVal">26 Mb/s</span></div>
+            <input type="range" id="bitrate" min="2" max="160" step="1" value="26" aria-label="Débit vidéo en mégabits par seconde">
+            <div class="chips tight" id="chipsBr">
+              <button class="chip xs" data-br="8">Éco</button>
+              <button class="chip xs" data-br="20">Standard</button>
+              <button class="chip xs is-on" data-br="45">Élevé</button>
+              <button class="chip xs" data-br="90">Max</button>
+            </div>
+          </div>
+
+          <div class="grp two">
+            <div>
+              <div class="lb">Images/s</div>
+              <div class="chips" id="chipsFps">
+                <button class="chip xs" data-fps="24">24</button>
+                <button class="chip xs is-on" data-fps="30">30</button>
+                <button class="chip xs" data-fps="60">60</button>
+              </div>
+            </div>
+            <div>
+              <div class="lb">Format</div>
+              <div class="chips" id="chipsFmt"></div>
+            </div>
+          </div>
+
+          <div class="grp">
+            <div class="lb">Audio<span class="lb-rt" id="audioState">sortie système</span></div>
+            <div class="rows">
+              <label class="sw"><span>Sortie audio par défaut<em>sans périphérique agrégé</em></span>
+                <input type="checkbox" id="optSys" checked><i></i></label>
+              <label class="sw"><span>Microphone<em id="micLabel">désactivé</em></span>
+                <input type="checkbox" id="optMic"><i></i></label>
+              <div class="selrow">
+                <select id="micDev" disabled aria-label="Choix du microphone"><option>Périphérique par défaut</option></select>
+                <button class="btn ghost tiny" id="btnMicTest">Tester</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grp">
+            <div class="lb">Sortie</div>
+            <div class="rows">
+              <button class="btn ghost wide" id="btnFolder"><span class="k">Dossier</span><span class="v" id="folderName">Navigateur (téléchargements)</span></button>
+              <label class="sw"><span>Compte à rebours 3 s<em>avant l'enregistrement</em></span><input type="checkbox" id="optCd" checked><i></i></label>
+              <label class="sw"><span>Voir le curseur<em>dans la capture</em></span><input type="checkbox" id="optCursor" checked><i></i></label>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-in">
+        <button id="btnRec" aria-label="Démarrer l'enregistrement"><i></i><span id="recLbl">Enregistrer</span></button>
+        <div class="cells">
+          <div class="cell w"><span class="cl">durée</span><span class="cv big" id="tElapsed">00:00</span></div>
+          <div class="sep"></div>
+          <div class="cell"><span class="cl">taille</span><span class="cv" id="tSize">0 Mo</span></div>
+          <div class="sep"></div>
+          <div class="cell"><span class="cl">images/s</span><span class="cv" id="tFps">—</span></div>
+          <div class="sep"></div>
+          <div class="cell g"><span class="cl">source</span><span class="cv s" id="tSrc">—</span></div>
+        </div>
+        <span class="inf">illimité</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 02 · BIBLIOTHÈQUE ══════════ -->
+  <section class="view" id="view-library">
+    <div class="libbar">
+      <div class="lb">Bibliothèque<span id="libMeta"> · vide</span></div>
+      <div class="chips tight" id="chipsSort">
+        <button class="chip xs is-on" data-sort="date">Récent</button>
+        <button class="chip xs" data-sort="size">Taille</button>
+        <button class="chip xs" data-sort="duration">Durée</button>
+      </div>
+      <button class="btn ghost tiny" id="btnClear">Vider</button>
+    </div>
+    <div class="lib" id="lib"></div>
+    <div class="empty" id="libEmpty">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><polygon points="22,6 39,37 5,37" fill="none" stroke="currentColor" stroke-width="1.2"/><polygon points="22,20 30,33 14,33" fill="currentColor" opacity=".2"/></svg>
+      <p>Aucun clip ici pour l’instant.<br>Choisis une source, enregistre&nbsp;: le clip arrivera ici<br>et s’ouvrira dans le banc de montage.</p>
+      <button class="btn major" id="libGo">Choisir une source</button>
+    </div>
+  </section>
+
+  <!-- ══════════ 03 · APP MACOS ══════════ -->
+  <section class="view" id="view-install">
+    <div class="install">
+      <div class="inst-hero">
+        <div class="eyebrow">moteur natif · apple silicon</div>
+        <h2>Son système.<br>Sans périphérique agrégé.</h2>
+        <p>Le navigateur enregistre déjà l'écran, le débit et les formats. Le moteur natif, lui, prend le flux
+        <b>ScreenCaptureKit</b>&nbsp;: l'audio de la sortie par défaut est capté <b>directement</b>, sans BlackHole,
+        sans Soundflower, sans agrégat. Et sans les 5&nbsp;minutes de limite.</p>
+        <div class="feats">
+          <div><b>ScreenCaptureKit</b><span>audio système natif macOS 13+</span></div>
+          <div><b>AVAssetWriter</b><span>débit exact en Mb/s, H.264 / HEVC / ProRes</span></div>
+          <div><b>Fenêtre · Bureau · Écran</b><span>multi-écrans, curseur en option</span></div>
+          <div><b>Banc intégré</b><span>lecture, coupe A/B, export, image fixe</span></div>
+        </div>
+      </div>
+
+      <div class="inst-steps">
+        <div class="step">
+          <span class="sn">01</span>
+          <div><b>Ouvre le Terminal</b><p>Dans ce dossier&nbsp;: clic droit sur <code>mac/build_dmg.sh</code> → Ouvrir avec → Terminal. Il te faut Xcode ou <code>xcode-select --install</code>.</p></div>
+        </div>
+        <div class="step">
+          <span class="sn">02</span>
+          <div><b>Une seule commande</b>
+            <div class="cmdline"><code>bash mac/build_dmg.sh</code><button class="btn ghost tiny" id="btnCopyCmd">Copier</button></div>
+            <p>Le script compile, emballe, signe, construit <code>mac/dist/Prisme.dmg</code> et se vérifie à chaque étape. Aucun compte développeur.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="sn">03</span>
+          <div><b>Glisse Prisme dans Applications</b><p>Puis ouvre-le. Si macOS refuse sur <b>Sequoia</b>&nbsp;: <em>Réglages Système → Confidentialité et sécurité → «&nbsp;Ouvrir quand même&nbsp;»</em> — le clic droit ne suffit plus. Copie construite par toi&nbsp;: <code>xattr -dr com.apple.quarantine /Applications/Prisme.app</code></p></div>
+        </div>
+        <div class="step">
+          <span class="sn">04</span>
+          <div><b>Accepte «&nbsp;Enregistrement de l’écran&nbsp;»</b><p>Prisme se relance seul. L’onglet <em>diagnostics</em> de l’app affiche les images écrites, les buffers audio et la crête du son.</p></div>
+        </div>
+        <div class="step alt">
+          <span class="sn">↳</span>
+          <div><b>Permission bloquée après une recompilation&nbsp;?</b><p>La signature ad hoc change l’identité du binaire. Relance l’exemplaire installé, puis <code>tccutil reset ScreenCapture com.prisme.recorder</code>. Développement sans Xcode&nbsp;: <code>cd mac &amp;&amp; swift run</code>.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════ BANC DE MONTAGE ══════════ -->
+<div id="editor" hidden>
+  <div class="ed">
+    <header class="ed-h">
+      <div class="ed-t">
+        <span class="eyebrow">banc de montage</span>
+        <input id="edName" spellcheck="false" aria-label="Nom du clip">
+      </div>
+      <button class="btn ghost" id="edClose">Fermer<kbd>esc</kbd></button>
+    </header>
+
+    <div class="ed-main">
+      <div class="ed-video">
+        <video id="player" playsinline></video>
+        <div class="ed-time"><span id="edNow">00:00.0</span><span class="sep">/</span><span id="edDur">00:00.0</span></div>
+      </div>
+
+      <div class="ed-side">
+        <dl class="ed-meta" id="edMeta"></dl>
+        <div class="ed-acts">
+          <button class="btn major" id="edExport">Exporter la sélection</button>
+          <button class="btn" id="edShot">Image PNG</button>
+          <button class="btn" id="edDl">Télécharger</button>
+          <button class="btn danger" id="edDel">Supprimer</button>
+        </div>
+        <p class="ed-note" id="edNote"></p>
+      </div>
+    </div>
+
+    <div class="ed-tl">
+      <canvas id="strip" height="72"></canvas>
+      <div class="tl" id="tl">
+        <div class="tl-out l"></div><div class="tl-out r"></div>
+        <div class="tl-in"><div class="tl-mid"></div></div>
+        <div class="handle l" id="hA" tabindex="0" role="slider" aria-label="Début de sélection"><span></span></div>
+        <div class="handle r" id="hB" tabindex="0" role="slider" aria-label="Fin de sélection"><span></span></div>
+        <div class="playhead" id="ph"></div>
+      </div>
+      <div class="ed-keys">
+        <div class="kgrp">
+          <button class="btn sm" id="btnPlay">▶&nbsp;Lecture<kbd>espace</kbd></button>
+          <button class="btn sm" id="btnA">Début<kbd>I</kbd></button>
+          <button class="btn sm" id="btnB">Fin<kbd>O</kbd></button>
+          <button class="btn sm" id="btnAB">Écouter A→B</button>
+          <button class="btn sm" id="btnReset">Tout<kbd>R</kbd></button>
+        </div>
+        <div class="kgrp"><span class="kout" id="abInfo">A 00:00.0 — B 00:00.0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="cd" hidden><span id="cdN">3</span></div>
+
+<!-- ══════════ OVERLAY D'ENREGISTREMENT ══════════ -->
+<div id="rov" hidden>
+  <div class="ro-card">
+    <div class="ro-head"><span class="rdot"></span><span id="roState">enregistrement</span>
+      <button id="roMin" title="Réduire en pastille">réduire</button></div>
+    <div class="ro-time" id="roTime">00:00</div>
+    <div class="ro-meta"><span id="roSize">0 Mo</span><span class="dot">·</span><span id="roFps">—</span>
+      <canvas id="roMeter" width="150" height="14"></canvas></div>
+    <div class="ro-acts">
+      <button id="roStop"><i></i>Arrêter</button>
+      <button id="roHide" class="ghost">Masquer<kbd>⌘⇧R</kbd></button>
+    </div>
+    <p class="ro-note">⌘/Ctrl&nbsp;+&nbsp;⇧&nbsp;+&nbsp;R arrête aussi.<br>Sur une capture d’écran entière, cet overlay apparaît dans la vidéo — réduis-le en pastille, ou utilise le panneau flottant de l’app macOS, lui exclu de l’enregistrement.</p>
+  </div>
+</div>
+<button id="rpill" hidden><i></i><span id="rpillT">00:00</span></button>
+
+<div id="toasts"></div>
+
+<script src="lowpoly.js"></script>
+<script src="recorder.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>
