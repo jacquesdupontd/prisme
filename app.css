@@ -468,3 +468,8 @@ kbd{background:var(--s-press)}
 .tl-in{background:rgba(224,81,47,.10)}
 .sep{display:none}
 .cells{gap:20px}
+
+/* le symbole unique : meme dessin que l'icône, meme géométrie mise à l'échelle */
+.brand .mark{width:24px;height:24px;flex:0 0 auto;color:inherit}
+.void .voidmark{width:104px;height:104px;opacity:.8}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}

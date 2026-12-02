@@ -199,10 +199,12 @@ struct PrismeApp: App {
     var body: some Scene {
         WindowGroup("Prisme") {
             ContentView().environmentObject(app)
-                .frame(minWidth: 880, idealWidth: 1180, minHeight: 600, idealHeight: 720)
+                .frame(minWidth: 900, idealWidth: 1180, minHeight: 560, idealHeight: 700)
                 .background(Palette.ink)
                 .preferredColorScheme(.dark)
         }
+        .defaultSize(width: 1180, height: 700)      // premier lancement : plus laisse au hasard d’AppKit
+        .windowResizability(.contentSize)            // la fenetre ne peut pas descendre sous le minimum du contenu
         .windowStyle(.hiddenTitleBar)
         .windowToolbarStyle(.unifiedCompact)
         .commands {

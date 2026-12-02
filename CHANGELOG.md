@@ -3,6 +3,30 @@
 Tout changement notable. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 le projet suit [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.2]
+
+### Changé
+* **Un seul symbole partout** : l'icône d'app, le logo de la page web, la favicon, le logo
+  de l'app macOS et son écran vide reprennent le même dessin, celui de l'écran vide : grand
+  triangle en os avec sa facette éclairée, triangle intérieur en encre, et au centre le
+  **voyant d'enregistrement** vermillon. Le rayon de la 1.0.1 disparaît. Tout est en aplats
+  (un trait de 1 px disparaît à 16 px) ; le voyant fait ~12 % de la tuile et reste visible
+  dans le Dock à 32 px. Dans la page, le symbole n'est défini qu'une fois (`<symbol>`).
+* Puces de définition : `720p`, `1080p`, `natif`… au lieu des dimensions complètes.
+
+### Corrigé
+* **Barre du bas tronquée quand on réduit la fenêtre** (app macOS) : les réglages défilent
+  désormais dans leur panneau, le dock garde sa hauteur naturelle (`fixedSize`), et la
+  fenêtre ne descend plus sous la taille minimale de son contenu
+  (`windowResizability(.contentSize)`, 900×560). Premier lancement en 1180×700.
+* **En-tête sous les boutons de fenêtre** : avec la barre de titre masquée, les onglets
+  passaient sous les feux tricolores ; ils sont décalés de 78 pt. « PRISME » ne se replie
+  plus en « PRISM / E ».
+* **Rastériseur de l'icône** (`tools/make_icon.py`) : un aplat d'opacité 1 n'était pas
+  découpé par sa forme et couvrait toute la toile, coins compris. Le masque s'applique
+  désormais à toutes les formes. Nouveau contrôle : le voyant vermillon doit être au centre,
+  et nulle part ailleurs.
+
 ## [1.0.1]
 
 ### Ajouté

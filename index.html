@@ -6,21 +6,24 @@
 <meta name="color-scheme" content="dark">
 <title>PRISME — capture</title>
 <meta name="description" content="Enregistreur d'écran Apple Silicon : audio système natif, 4K, débit réglable, formats multiples, lecteur et coupe intégrés.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%2310171A'/%3E%3Cpolygon points='7,14 12,14.7 12,17.6 7,17.8' fill='%23EDE6D9'/%3E%3Cpolygon points='17,12.4 26.4,14.1 26.4,17.3 16.9,15.4' fill='%23EDE6D9' opacity='.95'/%3E%3Cpolygon points='16,7.2 24.8,22.8 7.2,22.8' fill='%23E0512F'/%3E%3Cpolygon points='16,11 21.1,20 10.9,20' fill='%230A0F11'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310171A'/%3E%3Cpath d='M16 6 L27 25 L5 25 Z' fill='%23EDE6D9'/%3E%3Cpath d='M16 6 L27 25 L16 25 Z' fill='%23F6F1E7'/%3E%3Cpath d='M16 14 L21 21 L11 21 Z' fill='%2310171A'/%3E%3Cpath d='M16 14 L21 21 L16 21 Z' fill='%2310171A' opacity='.55'/%3E%3Ccircle cx='16' cy='18.3' r='2.3' fill='%23E0512F'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 
 <canvas id="bg" aria-hidden="true"></canvas>
+    <svg class="sprite" width="0" height="0" aria-hidden="true"><symbol id="prisme" viewBox="0 0 120 120">
+      <path d="M60 10 L110 106 L10 106 Z" fill="#EDE6D9" opacity=".88"/>
+      <path d="M60 10 L110 106 L60 106 Z" fill="#F6F1E7"/>
+      <path d="M60 52 L86 92 L34 92 Z" fill="#0B1013" opacity=".94"/>
+      <path d="M60 52 L86 92 L60 92 Z" fill="#0B1013" opacity=".55"/>
+      <circle cx="60" cy="78" r="7" fill="#E0512F"/>
+    </symbol></svg>
+
 
 <header id="top">
   <div class="brand" id="brand">
-    <svg class="mark" viewBox="0 0 44 44" aria-hidden="true">
-      <polygon points="22,3 41,38 3,38" fill="none" stroke="currentColor" stroke-width="1.5"/>
-      <polygon points="22,3 41,38 22,38" fill="currentColor" opacity=".16"/>
-      <polygon points="22,15 31,31 13,31" fill="currentColor" opacity=".28"/>
-      <polygon points="22,15 31,31 22,31" fill="currentColor"/>
-    </svg>
+    <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#prisme"/></svg>
     <span class="wm">Prisme</span>
     <span class="tag">capture&nbsp;·&nbsp;mac</span>
   </div>
@@ -48,13 +51,7 @@
         <div class="stage-body" id="stageBody">
           <video id="preview" playsinline muted></video>
           <div class="void" id="void">
-            <svg viewBox="0 0 120 84" aria-hidden="true">
-              <polygon points="60,6 114,78 6,78" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/>
-              <polygon points="60,6 114,78 60,78" fill="currentColor" opacity=".08"/>
-              <polygon points="60,30 88,66 32,66" fill="none" stroke="currentColor" stroke-width="1" opacity=".7"/>
-              <polygon points="60,30 88,66 60,66" fill="currentColor" opacity=".18"/>
-              <circle cx="60" cy="52" r="3" fill="currentColor"/>
-            </svg>
+            <svg class="voidmark" viewBox="0 0 120 120" aria-hidden="true"><use href="#prisme"/></svg>
             <p>Choisis une fenêtre, un bureau ou tout l'écran</p>
           </div>
           <div class="ov" id="ov">

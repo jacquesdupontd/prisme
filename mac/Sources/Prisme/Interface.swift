@@ -100,9 +100,11 @@ struct Wordmark: View {
                 .font(.system(size: 19, weight: .regular, design: .serif))
                 .tracking(7)
                 .foregroundColor(Palette.bone(0.94))
+                .lineLimit(1).fixedSize()   // jamais « PRISM / E » : le mot ne se replie pas
             Text("capture · mac")
                 .font(.system(size: 8.5, weight: .medium)).tracking(2.6)
                 .foregroundColor(Palette.bone(0.28))
+                    .lineLimit(1).fixedSize()
         }
     }
 }
@@ -111,11 +113,19 @@ struct PrismMark: View {
     var body: some View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
-            ZStack {
-                Path { p in p.move(to: .init(x: w * 0.5, y: h * 0.06)); p.addLine(to: .init(x: w * 0.97, y: h * 0.94)); p.addLine(to: .init(x: w * 0.03, y: h * 0.94)); p.closeSubpath() }
-                    .stroke(Palette.sig(0.9), lineWidth: 1.3)   // EXEMPT: le logo PRISME est un dessin, pas une surface à délimiter
-                Path { p in p.move(to: .init(x: w * 0.5, y: h * 0.34)); p.addLine(to: .init(x: w * 0.74, y: h * 0.74)); p.addLine(to: .init(x: w * 0.26, y: h * 0.74)); p.closeSubpath() }
-                    .fill(Palette.sig(0.85))
+            let R = min(w, h) * 0.058        // voyant « rec » ~ 11,7 % de la largeur
+            ZStack(alignment: .topLeading) {
+                Path { p in p.move(to: .init(x: w*0.50, y: h*0.083)); p.addLine(to: .init(x: w*0.917, y: h*0.883)); p.addLine(to: .init(x: w*0.083, y: h*0.883)); p.closeSubpath() }
+                    .fill(Palette.bone(0.88))
+                Path { p in p.move(to: .init(x: w*0.50, y: h*0.083)); p.addLine(to: .init(x: w*0.917, y: h*0.883)); p.addLine(to: .init(x: w*0.50, y: h*0.883)); p.closeSubpath() }
+                    .fill(Palette.bone(1))            // facette droite, la plus claire
+                Path { p in p.move(to: .init(x: w*0.50, y: h*0.433)); p.addLine(to: .init(x: w*0.717, y: h*0.767)); p.addLine(to: .init(x: w*0.283, y: h*0.767)); p.closeSubpath() }
+                    .fill(Palette.ink.opacity(0.94))  // triangle interieur = trou dans l'os
+                Path { p in p.move(to: .init(x: w*0.50, y: h*0.433)); p.addLine(to: .init(x: w*0.717, y: h*0.767)); p.addLine(to: .init(x: w*0.50, y: h*0.767)); p.closeSubpath() }
+                    .fill(Palette.ink.opacity(0.55))  // la facette laisse transparaître l'os
+                Circle().fill(Palette.sigC)
+                    .frame(width: R*2, height: R*2)
+                    .position(x: w*0.5, y: h*0.65)    // le voyant, vermillon vif
             }
         }
     }
@@ -196,19 +206,22 @@ struct ContentView: View {
                             VStack(spacing: 5) {
                                 Text(n.uppercased()).font(.system(size: 10, weight: tab == i ? .semibold : .regular)).tracking(1.8)
                                     .foregroundColor(tab == i ? Palette.bone(1) : Palette.bone(0.42))
-                                Rectangle().fill(tab == i ? Palette.sigC : Color.clear).frame(height: 2)
+                                Rectangle().fill(tab == i ? Palette.sigC : Color.clear).frame(height: 2)   // EXEMPT: indicateur d’onglet actif (un etat, comme ::after sur le web)
                             }
                         }.buttonStyle(.plain)
                     }
                     Circle().fill(app.recording ? Palette.sigC : Palette.bone(0.28)).frame(width: 7, height: 7)
-                }.padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 12)
+                }
+                // .windowStyle(.hiddenTitleBar) : le contenu passe sous les feux tricolores,
+                // on leur laisse 78 pt a gauche (3 boutons ~13 pt + espacements + marge).
+                .padding(.leading, 78).padding(.trailing, 20)
+                .padding(.top, 16).padding(.bottom, 12)
 
-                Rectangle().fill(Palette.bone(0.08)).frame(height: 1)
 
                 Group {
                     if tab == 0 { CaptureView() }
-                    else if tab == 1 { LibraryView() }
-                    else { DiagView() }
+                    else if tab == 1 { ScrollView(showsIndicators: false) { LibraryView() } }
+                    else { ScrollView(showsIndicators: false) { DiagView() } }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -235,12 +248,24 @@ struct CaptureView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                SourcesPanel().frame(maxWidth: .infinity)
-                SettingsPanel().frame(width: 320)
+                SourcesPanel().frame(maxWidth: .infinity, maxHeight: .infinity)
+                SettingsPanel().frame(width: 320).frame(maxHeight: .infinity)
             }
-            .padding(16)
-            Spacer(minLength: 0)
-            Dock()
+            .padding([.horizontal, .top], 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)   // occupe le reste : ne pousse jamais le dock
+
+            // Le dock n'est jamais tronque : un VStack ne reduit pas ses enfants, il tronque
+            // ce qui depasse. fixedSize lui impose sa hauteur naturelle (82 : padding 16x2
+            // + bouton 50) quelle que soit la taille de la fenetre.
+            // ANCHOR : la barre du bas ne peut pas etre cachee.
+            //   en-tete        51  = padding .top 16 + contenu 23 (Wordmark 19 pt) + padding .bottom 12
+            //   marge haute    16  = padding([.horizontal, .top], 16)
+            //   dock           70  = padding .vertical 12 x 2 + bouton .frame(height: 46)
+            //   ---------------------------------------------------------------
+            //   hors panneaux 137 ; zone panneaux = minHeight 560 - 137 = 423 px qui defilent.
+            // .windowResizability(.contentSize) interdit a la fenetre de descendre sous le
+            // .frame(minHeight: 560) du contenu ; fixedSize empeche toute troncature du dock.
+            Dock().fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -314,11 +339,14 @@ struct Empty: View {
 struct SettingsPanel: View {
     @EnvironmentObject var app: AppState
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        // Les reglages peuvent depasser n’importe quelle hauteur de fenetre : ils defilent.
+        // Sans ScrollView, leur hauteur naturelle chassait le dock hors de la fenetre.
+        ScrollView(showsIndicators: false) {
+          VStack(alignment: .leading, spacing: 14) {
             GroupLabel(t: "définition", right: app.estimatePerMin)
             HStack(spacing: 5) {
                 ForEach(Quality.allCases) { q in
-                    Chip(label: q.rawValue, sub: q.pair.map { "\($0.w)×\($0.h)" } ?? "écran", on: app.set.quality == q) {
+                    Chip(label: q.rawValue, sub: q.pair.map { "\($0.h)p" } ?? "natif", on: app.set.quality == q) {
                         app.set.quality = q; app.set.mbps = q.mbps; app.persist()
                     }
                 }
@@ -360,9 +388,9 @@ struct SettingsPanel: View {
                     Spacer()
                 }.padding(9).background(RoundedRectangle(cornerRadius: 3).fill(Palette.bone(0.065)))
             }.buttonStyle(.plain)
-            Spacer()
+          }
+          .padding(14)
         }
-        .padding(14)
         .background(RoundedRectangle(cornerRadius: 4).fill(Palette.bone(0.058)))
     }
 }
@@ -382,13 +410,13 @@ struct Dock: View {
                     Text(app.recording ? "Arrêter" : "Enregistrer")
                         .font(.system(size: 14, weight: .semibold)).foregroundColor(Palette.ink)
                 }
-                .padding(.horizontal, 24).frame(height: 50)
+                .padding(.horizontal, 22).frame(height: 46)
                 .background(Capsule().fill(Palette.bone(app.recording ? 0.96 : 1)))
             }.buttonStyle(.plain)
             .onAppear { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { beat = true } }
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(app.elapsedText).font(.system(size: 30, weight: .regular, design: .monospaced))
+                Text(app.elapsedText).font(.system(size: 26, weight: .regular, design: .monospaced))
                     .foregroundColor(app.recording ? Palette.sigC : Palette.bone(0.95))
                     .monospacedDigit()
                 Text("durée").font(.system(size: 8.5)).tracking(2).foregroundColor(Palette.bone(0.32))
@@ -415,9 +443,9 @@ struct Dock: View {
             Text("aucune limite de durée").font(.system(size: 9)).tracking(2)
                 .foregroundColor(Palette.bone(0.3)).multilineTextAlignment(.trailing)
         }
-        .padding(.horizontal, 20).padding(.vertical, 16)
+        .padding(.horizontal, 20).padding(.vertical, 12)
         .background(Rectangle().fill(Palette.ink2.opacity(0.92)))
-        .overlay(Rectangle().fill(Palette.bone(0.08)).frame(height: 1), alignment: .top)
+        // plus de filet en haut : le fond (ink2 0.92) distingue deja la barre
     }
 }
 
@@ -437,7 +465,7 @@ struct LibraryView: View {
             }
             if app.clips.isEmpty {
                 VStack(spacing: 12) {
-                    PrismMark().frame(width: 44, height: 44).foregroundColor(Palette.bone(0.25))
+                    PrismMark().frame(width: 44, height: 44)   // le voyant vermillon reste vif : plus de teinte globale
                     Text("Aucun clip dans\n" + app.set.folder)
                         .font(.system(size: 12)).foregroundColor(Palette.bone(0.4))
                         .multilineTextAlignment(.center)

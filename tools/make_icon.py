@@ -190,8 +190,9 @@ def peindre(toile: Image.Image, forme: tuple, fill: str, opacity: float,
         plein.paste(tuile_degrade(g, *dims), (bx0, by0))
         calque = plein
 
-    if opacity < 1 or g is not None:
-        # le masque de forme (× opacity) pilote l'ALPHA du calque : source-over strict
+    if True:
+        # le masque de forme (× opacity) pilote l'ALPHA du calque : source-over strict. TOUJOURS, aplat
+        # opaque compris (1.0.2) : sans masque, un aplat d'opacité 1 couvrait toute la toile, coins compris.
         m = masque.point(lambda v: round(v * opacity))
         r_, g_, b_, a_ = calque.split()
         calque = Image.merge("RGBA", (r_, g_, b_, ImageChops.multiply(a_, m)))
@@ -251,6 +252,17 @@ def controles(maitre: Image.Image) -> None:
           f"{sum(1 for c in CONTROLES if c[2] == 'dehors')} coins hors forme ✓")
 
     # Empreinte consignée : un rastériseur qui change de comportement ne doit pas passer
+    # le voyant « rec » : le centre du triangle interieur doit porter du vermillon vif,
+    # et il ne doit pas baver au-dela (un point qui disparaitrait a 16 px serait invisible)
+    r, g, b, a = maitre.getpixel((512, 585))
+    if not (a > 250 and r > 170 and g < 130 and b < 110):
+        raise SystemExit(f"make_icon : le voyant vermillon est absent au centre (rgba {r},{g},{b},{a}).")
+    for xy in [(300, 300), (700, 720), (512, 700)]:
+        rr, gg, bb, aa = maitre.getpixel(xy)
+        if aa > 250 and rr > 170 and gg < 130 and bb < 110:
+            raise SystemExit(f"make_icon : du vermillon hors du voyant en {xy} — le point bave.")
+    print("contrôles : tuile opaque ✓ · coins transparents ✓ · voyant vermillon centré ✓")
+
     empreinte = hashlib.sha256(maitre.tobytes()).hexdigest()
     f = RACINE / "assets" / "prisme-icon.sha256"
     if f.exists():
