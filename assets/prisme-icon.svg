@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PRISME — source vectorielle de l'icône d'app.
+
+  Grille macOS (Big Sur et après) : artboard 1024, forme 824×824 centrée (marge 100),
+  rayon 185 (≈ 22,4 % du côté). La surface visible ne fait plus que ~26 px dans le Dock
+  à 32 px : toute épaisseur doit rester au-dessus de ~48 px sur l'artboard pour survivre.
+
+  Deux couleurs : encre #0B1013 (dégradé) et vermillon #E0512F, l'os #EDE6D9 servant de
+  neutre lumière. 90 % de géométrie, 10 % de lumière : si l'on supprime les dégradés et
+  le halo, le symbole doit encore se lire.
+
+  Aucune bordure ni liseré : les plans se distinguent par leur fond.
+  Primitives volontairement simples (paths en lignes droites, dégradés linéaires/radiaux) :
+  tools/make_icon.py relit cette source et produit le PNG maître 1024×1024.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E272B"/>
+      <stop offset="0.5" stop-color="#111819"/>
+      <stop offset="1" stop-color="#05080A"/>
+    </linearGradient>
+    <linearGradient id="inkDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141B1E"/>
+      <stop offset="1" stop-color="#070B0D"/>
+    </linearGradient>
+    <linearGradient id="sig" x1="0.12" y1="0" x2="0.88" y2="1">
+      <stop offset="0" stop-color="#F2703F"/>
+      <stop offset="1" stop-color="#C43A1B"/>
+    </linearGradient>
+    <linearGradient id="bone" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0" stop-color="#F8F3EA"/>
+      <stop offset="1" stop-color="#D8CFBE"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.88" r="0.6">
+      <stop offset="0" stop-color="#E0512F" stop-opacity="0.26"/>
+      <stop offset="0.6" stop-color="#E0512F" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#E0512F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="topLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EDE6D9" stop-opacity="0.09"/>
+      <stop offset="0.26" stop-color="#EDE6D9" stop-opacity="0.015"/>
+      <stop offset="0.5" stop-color="#EDE6D9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- corps : carré arrondi continu, sans liseré (le fond fait le plan) -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#ink)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#topLight)"/>
+
+  <!-- LE FAISCEAU qui entre dans le prisme : 118 px à gauche, 92 px à la sortie -->
+  <path d="M228 452 L370 470 L370 562 L228 570 Z" fill="url(#bone)"/>
+
+  <!-- LA RÉFRACTION : une seule lame franche, derrière le prisme, 96 px — pas de voile
+       (deux lames semi-transparentes tournaient à la traînée grise dès 64 px sur la planche) -->
+  <path d="M548 398 L846 452 L846 552 L540 494 Z" fill="url(#bone)"/>
+
+  <!-- LE PRISME : silhouette pleine, vermillon — l'élément qui porte l'identité -->
+  <path d="M512 232 L792 730 L232 730 Z" fill="url(#sig)"/>
+
+  <!-- LA COUPE : évidement d'encre plein (pas un voile), parois ≈ 59 px -->
+  <path d="M512 352 L674 640 L350 640 Z" fill="url(#inkDeep)"/>
+</svg>

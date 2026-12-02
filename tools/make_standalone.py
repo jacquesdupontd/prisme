@@ -54,6 +54,14 @@ for marker in ("id=\"rov\"", "id=\"rpill\"", "class=\"cells\"", "id=\"libGo\""):
         sys.exit("ABANDON : %s perdu dans la version mono-fichier" % marker)
 
 (root / "standalone.html").write_text(out, encoding="utf-8")
+
+# règle du projet : aucune bordure pour délimiter une surface — contrôlée ici aussi,
+# car un standalone régénéré de travers publierait des traits pourtant retirés du CSS.
+import subprocess
+r = subprocess.run([sys.executable, str(root / "tools" / "check_borders.py"),
+                    str(root / "standalone.html")], capture_output=True, text=True)
+if r.returncode != 0:
+    sys.exit("ABANDON : version mono-fichier non conforme à la règle « aucune bordure »\n" + r.stdout)
 n = len(out.encode("utf-8"))
 print("standalone.html écrit — %.0f Ko, %d lignes, aucune dépendance externe"
       % (n / 1024, out.count("\n") + 1))

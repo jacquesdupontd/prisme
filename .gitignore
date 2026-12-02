@@ -48,3 +48,5 @@ signing.sh
 # Python (outils du dépôt)
 __pycache__/
 *.pyc
+assets/icone-controle.png
+_apercu.html

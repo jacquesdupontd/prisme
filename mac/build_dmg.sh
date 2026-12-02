@@ -6,10 +6,11 @@
 set -euo pipefail
 
 APP="Prisme"; PRODUCT="Prisme"; BUNDLE="com.prisme.recorder"
-VERSION="${VERSION:-1.0.0}"; BUILD="${BUILD:-1}"; MIN_OS="13.0"
+VERSION="${VERSION:-1.0.1}"; BUILD="${BUILD:-1}"; MIN_OS="13.0"
 ARCH="${ARCH:-arm64}"; SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+DEPOT="$(cd "$ROOT/.." && pwd)"   # racine du dépôt : mac/ n’en est qu’un sous-dossier
 DIST="$ROOT/dist"
 die(){ printf '\n  \033[31mERREUR\033[0m  %s\n\n' "$*" >&2; exit 1; }
 say(){ printf '\n  \033[38;5;215m==>\033[0m %s\n' "$*"; }
@@ -107,10 +108,25 @@ cat > "$PL" <<EOF
 </dict>
 </plist>
 EOF
-if [ -f "$ROOT/Resources/$APP.icns" ]; then
-  cp "$ROOT/Resources/$APP.icns" "$R/"
-  /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string $APP" "$PL" >/dev/null
-fi
+# ── icône de l'app : le PNG maître devient un .icns ─────────────────────────
+# sips et iconutil sont livrés avec macOS (Command Line Tools comprises) : aucune
+# dépendance à installer. La source de vérité reste assets/prisme-icon.svg, le maître
+# assets/prisme-icon-1024.png étant régénéré par « python3 tools/make_icon.py ».
+MAITRE="$DEPOT/assets/prisme-icon-1024.png"
+[ -s "$MAITRE" ] || die "maître d'icône absent : $MAITRE"
+say "Icône : .iconset → .icns (sips + iconutil)"
+ICONSET="$WORK/$APP.iconset"; mkdir -p "$ICONSET"
+# nomenclature exigée par iconutil : taille logique · pixels physiques
+for spec in 16x16:16 16x16@2x:32 32x32:32 32x32@2x:64 128x128:128 128x128@2x:256 \
+            256x256:256 256x256@2x:512 512x512:512 512x512@2x:1024; do
+  nom="${spec%%:*}"; px="${spec##*:}"
+  sips -z "$px" "$px" "$MAITRE" --out "$ICONSET/icon_${nom}.png" >/dev/null \
+    || die "sips a échoué sur ${px} px."
+done
+iconutil -c icns "$ICONSET" -o "$R/$APP.icns" || die "iconutil a échoué (vérifie la nomenclature de l'iconset)."
+[ -s "$R/$APP.icns" ] || die "$APP.icns n'a pas été produit."
+/usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string $APP" "$PL" >/dev/null
+printf '     icône fabriquée : %s · %s\n' "$APP.icns" "$(du -h "$R/$APP.icns" | awk '{print $1}')"
 
 say "Contrôles structurels du bundle"
 plutil -lint "$PL" >/dev/null || die "Info.plist invalide."
@@ -118,6 +134,8 @@ pv(){ /usr/libexec/PlistBuddy -c "Print :$1" "$PL" 2>/dev/null; }
 [ "$(pv CFBundleIdentifier)"  = "$BUNDLE" ] || die "CFBundleIdentifier incohérent."
 [ "$(pv CFBundleExecutable)"  = "$APP"    ] || die "CFBundleExecutable incohérent avec le nom du binaire."
 [ "$(pv CFBundlePackageType)" = "APPL"    ] || die "CFBundlePackageType doit être APPL (LaunchServices)."
+[ "$(pv CFBundleIconFile)" = "$APP" ] || die "CFBundleIconFile doit valoir « $APP » : sans cette clé, macOS ignore l'icône."
+[ -s "$R/$APP.icns" ] || die "$APP.icns absent du bundle : rien dans le Finder ni dans le Dock."
 [ -x "$EXE" ] || die "Exécutable absent ou non exécutable."
 ARCHS="$(lipo -archs "$EXE" 2>/dev/null || true)"
 case "$ARCHS" in *"$ARCH"*) : ;; *) die "Architecture inattendue : ${ARCHS:-inconnue} (attendu $ARCH)." ;; esac

@@ -78,10 +78,10 @@ struct LowPoly: View {
                         ctx.fill(p, with: .color(Color(.sRGB, red: 8/255 + (224/255 - 8/255) * c,
                                                         green: 12/255 + (81/255 - 12/255) * c,
                                                         blue: 14/255 + (47/255 - 14/255) * c, opacity: 1)))
-                        ctx.stroke(p, with: .color(Palette.sig(0.42)), lineWidth: 1)
+                        ctx.stroke(p, with: .color(Palette.sig(0.42)), lineWidth: 1)   // EXEMPT: arête du fond facetté : le dessin du FOND, pas un contour de surface
                     } else {
                         ctx.fill(p, with: .color(Palette.facet(l)))
-                        ctx.stroke(p, with: .color(Palette.facet(min(0.30, l * 1.5 + 0.02))), lineWidth: 1)
+                        ctx.stroke(p, with: .color(Palette.facet(min(0.30, l * 1.5 + 0.02))), lineWidth: 1)   // EXEMPT: arête du fond facetté : le dessin du FOND, pas un contour de surface
                     }
                 }
             }
@@ -113,7 +113,7 @@ struct PrismMark: View {
             let w = g.size.width, h = g.size.height
             ZStack {
                 Path { p in p.move(to: .init(x: w * 0.5, y: h * 0.06)); p.addLine(to: .init(x: w * 0.97, y: h * 0.94)); p.addLine(to: .init(x: w * 0.03, y: h * 0.94)); p.closeSubpath() }
-                    .stroke(Palette.sig(0.9), lineWidth: 1.3)
+                    .stroke(Palette.sig(0.9), lineWidth: 1.3)   // EXEMPT: le logo PRISME est un dessin, pas une surface à délimiter
                 Path { p in p.move(to: .init(x: w * 0.5, y: h * 0.34)); p.addLine(to: .init(x: w * 0.74, y: h * 0.74)); p.addLine(to: .init(x: w * 0.26, y: h * 0.74)); p.closeSubpath() }
                     .fill(Palette.sig(0.85))
             }
@@ -131,8 +131,7 @@ struct Chip: View {
             }
             .foregroundColor(on ? Palette.bone(1) : Palette.bone(0.55))
             .padding(.horizontal, 10).padding(.vertical, 7)
-            .background(RoundedRectangle(cornerRadius: 3).fill(on ? Palette.sig(0.12) : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 3).stroke(on ? Palette.sig(0.85) : Palette.bone(0.16), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 3).fill(on ? Palette.sig(0.22) : Palette.bone(0.055)))
         }.buttonStyle(.plain)
     }
 }
@@ -147,8 +146,7 @@ struct Row: View {
                     if let n = note { Text(n).font(.system(size: 10)).foregroundColor(Palette.bone(0.32)) }
                 }
                 Spacer()
-                Capsule().fill(on ? Palette.sig(0.22) : Palette.bone(0.06))
-                    .overlay(Capsule().stroke(on ? Palette.sig(0.9) : Palette.bone(0.25), lineWidth: 1))
+                Capsule().fill(on ? Palette.sig(0.34) : Palette.bone(0.13))
                     .frame(width: 32, height: 17)
                     .overlay(Circle().fill(on ? Palette.sigC : Palette.bone(0.5)).frame(width: 11, height: 11)
                         .offset(x: on ? 7 : -7))
@@ -164,8 +162,7 @@ struct Ghost: View {
             Text(title).font(.system(size: 11.5))
                 .foregroundColor(danger ? Palette.sig(0.95) : Palette.bone(0.75))
                 .padding(.horizontal, 11).padding(.vertical, 6)
-                .background(RoundedRectangle(cornerRadius: 3).fill(Palette.bone(0.04)))
-                .overlay(RoundedRectangle(cornerRadius: 3).stroke(danger ? Palette.sig(0.5) : Palette.bone(0.16), lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 3).fill(danger ? Palette.sig(0.15) : Palette.bone(0.075)))
         }.buttonStyle(.plain)
     }
 }
@@ -289,8 +286,7 @@ struct SourcesPanel: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 4).fill(Palette.bone(0.045)))
-        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Palette.bone(0.09), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 4).fill(Palette.bone(0.058)))
     }
 
     func pick(_ t: CaptureTarget, _ a: String, _ b: String) -> some View {
@@ -304,8 +300,7 @@ struct SourcesPanel: View {
                 Text(b).font(.system(size: 10, design: .monospaced)).foregroundColor(Palette.bone(0.34)).lineLimit(1)
             }
             .padding(.horizontal, 9).padding(.vertical, 7)
-            .background(RoundedRectangle(cornerRadius: 3).fill(on ? Palette.sig(0.10) : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 3).stroke(on ? Palette.sig(0.7) : Palette.bone(0.08), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 3).fill(on ? Palette.sig(0.17) : Palette.bone(0.05)))
             .contentShape(Rectangle())
         }.buttonStyle(.plain)
     }
@@ -363,14 +358,12 @@ struct SettingsPanel: View {
                     Text(app.set.folder).font(.system(size: 10.5, design: .monospaced))
                         .foregroundColor(Palette.bone(0.7)).lineLimit(1).truncationMode(.middle)
                     Spacer()
-                }.padding(9).background(RoundedRectangle(cornerRadius: 3).fill(Palette.bone(0.04)))
-                    .overlay(RoundedRectangle(cornerRadius: 3).stroke(Palette.bone(0.12), lineWidth: 1))
+                }.padding(9).background(RoundedRectangle(cornerRadius: 3).fill(Palette.bone(0.065)))
             }.buttonStyle(.plain)
             Spacer()
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 4).fill(Palette.bone(0.045)))
-        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Palette.bone(0.09), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 4).fill(Palette.bone(0.058)))
     }
 }
 
@@ -490,8 +483,7 @@ struct ClipCard: View {
                 }.padding(.top, 2)
             }.padding(10)
         }
-        .background(RoundedRectangle(cornerRadius: 4).fill(Palette.bone(0.05)))
-        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Palette.bone(0.09), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 4).fill(Palette.bone(0.062)))
         .task {
             let a = AVURLAsset(url: clip.url)
             if let d = try? await a.load(.duration) {

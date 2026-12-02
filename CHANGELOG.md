@@ -3,6 +3,48 @@
 Tout changement notable. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 le projet suit [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.1]
+
+### Ajouté
+* **Icône d'app.** Source vectorielle `assets/prisme-icon.svg` (grille macOS : forme
+  824×824 centrée dans un artboard 1024, rayon 185), maître `assets/prisme-icon-1024.png`,
+  et `tools/make_icon.py` qui relit la source pour la régénérer à l'identique
+  (`--preview`, `--planche` : rendus 128/64/32/16 px sur quatre fonds, sans agrandissement).
+  `mac/build_dmg.sh` fabrique le `.icns` avec `sips` + `iconutil` (présents sur macOS
+  sans Xcode), le place dans le bundle et **vérifie** que `CFBundleIconFile` pointe bien
+  dessus. La favicon de la page web reprend le même dessin.
+* **Contrôle `tools/check_borders.py`** : vérifie CSS, styles en ligne, CSS inliné du
+  standalone et `.stroke` Swift. `tools/make_standalone.py` l'appelle avant d'écrire.
+
+### Corrigé
+* **Chemin du maître d'icône dans `mac/build_dmg.sh`** : `ROOT` est le dossier `mac/`, le maître
+  est à la racine du dépôt. Le script échouait (« maître d'icône absent ») sur une machine
+  réelle. Nouvelle variable `DEPOT` (racine du dépôt), `MAITRE="$DEPOT/assets/…"` ; le message
+  d'erreur affiche le chemin cherché. Aucun autre chemin du script ne supposait la racine
+  (`Package.swift`, `swift build`, `dist` visent bien `mac/`).
+* **Composition du rastériseur** (`tools/make_icon.py`) : les calques étaient posés avec
+  `Image.paste`, qui **remplace** les pixels sous un masque opaque au lieu de composer. La tuile
+  d'encre était donc peinte puis effacée par le halo et par le liseré de lumière (alpha 21
+  mesuré dans le maître). Passage à `Image.alpha_composite` (source-over).
+* **Contrôles de l'icône** : cinq points de la tuile où ne passe aucun motif doivent être
+  opaques, quatre coins (dont deux dans le carré mais hors du coin arrondi) transparents.
+  Ils tournent à **chaque** fabrication, plus une empreinte sha256 consignée dans
+  `assets/prisme-icon.sha256` : un rastériseur qui change de comportement échoue au lieu de
+  publier silencieusement une icône sans forme.
+
+### Changé
+* **Plus aucune bordure** (règle du projet : un plan se distingue par son **fond**,
+  jamais par un trait). Panneaux, titres, puces de réglage (définition, débit, images/s,
+  format), sélecteur Fenêtre/Bureau/Tout l'écran, cases du dock, étiquette ILIMITÉ,
+  touche `kbd`, overlay d'enregistrement, pastille, cartes, timeline, boutons : tout passe
+  sur des niveaux de fond ; un choix se montre par une teinte vermillon. Idem côté app
+  macOS (puces, interrupteur, boutons, surfaces).
+* **Anneau de focus clavier** ajouté (`:focus-visible`) : sans les bordures, la navigation
+  au clavier doit rester visible. C'est le seul trait conservé, avec les bordures
+  `transparent` qui servent de forme (flèche de la tête de lecture) et le tracé du logo
+  et du fond facetté, qui sont des dessins.
+* Version par défaut du script de construction : **1.0.1**.
+
 ## [1.0.0] — 2026
 
 Le cœur du projet : enregistrer l'écran **avec l'audio de la sortie par défaut,

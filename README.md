@@ -1,5 +1,7 @@
 # PRISME
 
+<img src="assets/prisme-icon-1024.png" alt="Icône de PRISME" width="72" height="72" align="left" hspace="14">
+
 Enregistreur d'écran pour Apple Silicon, macOS 13 et plus : **l'image et le son du
 système, sans rien installer d'autre**. Pas de périphérique audio agrégé, pas de
 pilote de son, aucune limite de durée — seul l'espace libre sur ton disque compte.
@@ -120,6 +122,25 @@ ré-encodée. Raccourcis : `R` enregistrer · `⌘/Ctrl+⇧+R` arrêt · `1 2 3`
 `I` / `O` repères · `[` `]` image par image.
 
 ## Le dépôt
+
+L'icône a sa source vectorielle et son outillage : `assets/prisme-icon.svg` (grille
+macOS, deux couleurs, aucune bordure), `assets/prisme-icon-1024.png` le maître dont
+`mac/build_dmg.sh` tire le `.icns` avec `sips` et `iconutil`, et `tools/make_icon.py`
+pour tout refaire :
+
+```bash
+python3 tools/make_icon.py --planche   # maître + planche réelle 128/64/32/16 px, fonds clair et sombre
+```
+
+La fabrication est **contrôlée** : cinq points de la tuile où ne passe aucun motif doivent être
+opaques, quatre coins transparents, et une empreinte (`assets/prisme-icon.sha256`) empêche
+une dérive silencieuse du rastériseur — relance le script, il doit te rendre exactement le
+même fichier.
+
+La règle « aucune bordure pour délimiter une surface » est tenue par
+`python3 tools/check_borders.py` — appelé à chaque génération de la version
+mono-fichier, donc un trait ne peut pas revenir en silence.
+
 
 ```
 index.html app.css recorder.js editor.js lowpoly.js   interface + moteur web
